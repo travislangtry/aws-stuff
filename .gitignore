@@ -1,0 +1,20 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+
+# Keep the lock file
+!.terraform.lock.hcl
+
+# Secrets and local files
+*.pem
+*.key
+.env
+.aws/
+.DS_Store
