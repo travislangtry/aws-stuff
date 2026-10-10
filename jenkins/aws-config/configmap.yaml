@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-config
+  namespace: jenkins
+data:
+  config: |
+    [default]
+    region = us-east-1
+    credential_process = /tools/aws_signing_helper credential-process --certificate /var/run/aws-cert/tls.crt --private-key /var/run/aws-cert/tls.key --trust-anchor-arn arn:aws:rolesanywhere:us-east-1:397046607370:trust-anchor/94eb337a-869c-4af7-8dd9-968e38c71b7f --profile-arn arn:aws:rolesanywhere:us-east-1:397046607370:profile/c14c4645-8202-419f-a167-67be8516206f --role-arn arn:aws:iam::397046607370:role/jenkins-terraform-deployer
