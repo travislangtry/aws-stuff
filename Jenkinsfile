@@ -68,11 +68,11 @@ spec:
       emptyDir: {}
     - name: aws-cert
       secret:
-        secretName: jenkins-aws-cert
+        secretName: jenkins-aws-plan-cert
         defaultMode: 0440
     - name: aws-config
       configMap:
-        name: aws-config
+        name: aws-config-plan
 '''
     }
   }

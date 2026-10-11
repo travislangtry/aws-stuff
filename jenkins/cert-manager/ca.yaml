@@ -33,12 +33,12 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: jenkins-aws
+  name: jenkins-aws-plan
   namespace: jenkins
 spec:
-  secretName: jenkins-aws-cert
-  commonName: jenkins-terraform
-  duration: 720h              # 30 days
+  secretName: jenkins-aws-plan-cert
+  commonName: jenkins-terraform-plan
+  duration: 720h
   renewBefore: 240h
   privateKey:
     algorithm: ECDSA
