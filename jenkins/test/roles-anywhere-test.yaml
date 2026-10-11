@@ -29,7 +29,14 @@ spec:
   containers:
     - name: aws
       image: public.ecr.aws/aws-cli/aws-cli:latest
-      args: ["sts", "get-caller-identity"]
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "== identity =="
+          aws sts get-caller-identity
+          echo "== write attempt (dry run; expect UnauthorizedOperation) =="
+          aws ec2 create-vpc --cidr-block 10.99.0.0/16 --dry-run 2>&1
+          true
       env:
         - name: AWS_CONFIG_FILE
           value: /etc/aws/config
@@ -50,8 +57,8 @@ spec:
       emptyDir: {}
     - name: aws-cert
       secret:
-        secretName: jenkins-aws-cert
+        secretName: jenkins-aws-plan-cert
         defaultMode: 0440
     - name: aws-config
       configMap:
-        name: aws-config
+        name: aws-config-plan

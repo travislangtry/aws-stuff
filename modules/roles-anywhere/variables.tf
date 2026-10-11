@@ -8,35 +8,15 @@ variable "ca_certificate_pem" {
   type        = string
 }
 
-variable "role_name" {
-  description = "Name of the IAM role that certificate holders can assume."
-  type        = string
-}
-
-variable "profile_name" {
-  description = "Name of the Roles Anywhere profile."
-  type        = string
-}
-
-variable "allowed_certificate_cn" {
-  description = "Only client certificates with this subject common name can assume the role."
-  type        = string
-}
-
-variable "policy_arns" {
-  description = "ARNs of IAM policies to attach to the role."
-  type        = set(string)
-}
-
-variable "session_duration_seconds" {
-  description = "Lifetime of the temporary credentials (900-3600)."
-  type        = number
-  default     = 3600
-
-  validation {
-    condition     = var.session_duration_seconds >= 900 && var.session_duration_seconds <= 3600
-    error_message = "Roles Anywhere sessions must be between 900 and 3600 seconds."
-  }
+variable "roles" {
+  description = "Roles that certificate holders can assume, keyed by a short identifier. policy_arns is a map with static keys so values can be unknown until apply."
+  type = map(object({
+    role_name                = string
+    profile_name             = string
+    allowed_certificate_cn   = string
+    policy_arns              = map(string)
+    session_duration_seconds = optional(number, 3600)
+  }))
 }
 
 variable "tags" {

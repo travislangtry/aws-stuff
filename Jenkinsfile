@@ -58,11 +58,12 @@ spec:
           mountPath: /tools
           readOnly: true
         - name: aws-cert
-          mountPath: /var/run/aws-cert
-          readOnly: true
+          secret:
+            secretName: jenkins-aws-plan-cert
+            defaultMode: 0440
         - name: aws-config
-          mountPath: /etc/aws
-          readOnly: true
+          configMap:
+            name: aws-config-plan
   volumes:
     - name: tools
       emptyDir: {}

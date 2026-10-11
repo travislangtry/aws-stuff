@@ -11,7 +11,21 @@ resource "aws_rolesanywhere_trust_anchor" "this" {
   }
 }
 
+locals {
+  role_policy_attachments = merge([
+    for role_key, role in var.roles : {
+      for policy_key, policy_arn in role.policy_arns :
+      "${role_key}|${policy_key}" => {
+        role_key   = role_key
+        policy_arn = policy_arn
+      }
+    }
+  ]...)
+}
+
 data "aws_iam_policy_document" "trust" {
+  for_each = var.roles
+
   statement {
     actions = [
       "sts:AssumeRole",
@@ -33,28 +47,33 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "aws:PrincipalTag/x509Subject/CN"
-      values   = [var.allowed_certificate_cn]
+      values   = [each.value.allowed_certificate_cn]
     }
   }
 }
 
 resource "aws_iam_role" "this" {
-  name                 = var.role_name
-  assume_role_policy   = data.aws_iam_policy_document.trust.json
+  for_each = var.roles
+
+  name                 = each.value.role_name
+  assume_role_policy   = data.aws_iam_policy_document.trust[each.key].json
   max_session_duration = 3600
   tags                 = var.tags
 }
 
 resource "aws_iam_role_policy_attachment" "this" {
-  for_each   = var.policy_arns
-  role       = aws_iam_role.this.name
-  policy_arn = each.value
+  for_each = local.role_policy_attachments
+
+  role       = aws_iam_role.this[each.value.role_key].name
+  policy_arn = each.value.policy_arn
 }
 
 resource "aws_rolesanywhere_profile" "this" {
-  name             = var.profile_name
+  for_each = var.roles
+
+  name             = each.value.profile_name
   enabled          = true
-  role_arns        = [aws_iam_role.this.arn]
-  duration_seconds = var.session_duration_seconds
+  role_arns        = [aws_iam_role.this[each.key].arn]
+  duration_seconds = each.value.session_duration_seconds
   tags             = var.tags
 }

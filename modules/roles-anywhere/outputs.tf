@@ -2,10 +2,10 @@ output "trust_anchor_arn" {
   value = aws_rolesanywhere_trust_anchor.this.arn
 }
 
-output "profile_arn" {
-  value = aws_rolesanywhere_profile.this.arn
+output "role_arns" {
+  value = { for key, role in aws_iam_role.this : key => role.arn }
 }
 
-output "role_arn" {
-  value = aws_iam_role.this.arn
+output "profile_arns" {
+  value = { for key, profile in aws_rolesanywhere_profile.this : key => profile.arn }
 }
